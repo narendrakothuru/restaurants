@@ -1,0 +1,219 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Cashier Panel</title>
+    
+    <!-- Link strictly to the new modern external CSS -->
+    <link href="{% static 'css/cashier_dashboard.css' %}" rel="stylesheet"/>
+</head>
+<body>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">💳</div>
+            <span>Smart Dine</span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="#" class="nav-link active">
+                <span class="nav-icon">📊</span> Dashboard
+            </a>
+            <a href="#" class="nav-link">
+                <span class="nav-icon">🧾</span> Generate Bill
+            </a>
+            <a href="#" class="nav-link">
+                <span class="nav-icon">🕰️</span> Past Invoices
+            </a>
+            <a href="#" class="nav-link">
+                <span class="nav-icon">📈</span> Daily Reports
+            </a>
+        </nav>
+
+        <div class="user-profile">
+            <div class="avatar">C</div>
+            <div class="user-info">
+                <!-- Using Django template variable if available, else static text -->
+                <h4>{{ user.username|default:"Cashier Desk" }}</h4>
+                <p>Register Active</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="main-content">
+        
+        <!-- Top bar with date -->
+        <div class="top-bar">
+            <div>
+                <h1 class="page-title">Cashier Overview</h1>
+            </div>
+            <div class="current-date">
+                <span>📅</span>
+                <span id="datetimeDisplay">Today's Shift</span>
+            </div>
+        </div>
+
+        <!-- Metrics Row -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-icon bg-emerald">₹</div>
+                <div class="metric-info">
+                    <p>Total Revenue (Today)</p>
+                    <h3>{{ total_revenue|default:"₹ 12,450" }}</h3>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon bg-blue">🧾</div>
+                <div class="metric-info">
+                    <p>Bills Processed</p>
+                    <h3>{{ bills_count|default:"45" }}</h3>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-icon bg-orange">⏳</div>
+                <div class="metric-info">
+                    <p>Pending Payments</p>
+                    <h3>{{ pending_count|default:"3" }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Split Data -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Data Table: Active / Pending Tables waiting for Bill -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>Active Orders (Ready for Billing)</h3>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Table No.</th>
+                                <th>Waiter</th>
+                                <th>Total Amt</th>
+                                <th>Payment</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Django Loop setup for passing orders -->
+                            {% for order in pending_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>Table {{ order.table_number }}</td>
+                                <td>{{ order.waiter_name }}</td>
+                                <td>₹{{ order.total_amount }}</td>
+                                <td><span class="badge badge-pending">Pending</span></td>
+                                <td>
+                                    <a href="#" class="btn-action">Settle Bill</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            
+                            <!-- Static Mock Data to preview design if no DB data -->
+                            <tr>
+                                <td>#1042</td>
+                                <td>Table 12</td>
+                                <td>Rahul</td>
+                                <td>₹940</td>
+                                <td><span class="badge badge-pending">Pending</span></td>
+                                <td>
+                                    <button class="btn-action">Settle Bill</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#1043</td>
+                                <td>Table 4</td>
+                                <td>Priya</td>
+                                <td>₹1,450</td>
+                                <td><span class="badge badge-pending">Pending</span></td>
+                                <td>
+                                    <button class="btn-action">Settle Bill</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#1045</td>
+                                <td>Delivery</td>
+                                <td>Zomato</td>
+                                <td>₹680</td>
+                                <td><span class="badge badge-pending">Pending</span></td>
+                                <td>
+                                    <button class="btn-action">Settle Bill</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Right Sidebar Panel: Recent Transactions -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>Recent Transactions</h3>
+                </div>
+                <div class="transaction-list">
+                    
+                    {% for txn in recent_transactions %}
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Order #{{ txn.order_id }}</h4>
+                            <p>{{ txn.time|time:"H:i A" }} • {{ txn.payment_method }}</p>
+                        </div>
+                        <div class="tx-amount">+₹{{ txn.amount }}</div>
+                    </div>
+                    {% empty %}
+                    
+                    <!-- Static Mock Data for recent transactions preview -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Order #1041 (T-5)</h4>
+                            <p>12:45 PM • UPI / PhonePe</p>
+                        </div>
+                        <div class="tx-amount">+₹450</div>
+                    </div>
+                    
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Order #1040 (T-8)</h4>
+                            <p>12:30 PM • Credit Card</p>
+                        </div>
+                        <div class="tx-amount">+₹2,100</div>
+                    </div>
+                    
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Order #1039 (Takeaway)</h4>
+                            <p>12:15 PM • Cash</p>
+                        </div>
+                        <div class="tx-amount">+₹320</div>
+                    </div>
+                    
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Order #1038 (T-2)</h4>
+                            <p>11:50 AM • UPI / GPay</p>
+                        </div>
+                        <div class="tx-amount">+₹890</div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div> <!-- End Dashboard Grid -->
+
+    </main>
+
+</body>
+</html>

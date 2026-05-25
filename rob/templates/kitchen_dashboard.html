@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Kitchen Display System (KDS)</title>
+    
+    <!-- Link strictly to the new modern external CSS -->
+    <link href="{% static 'css/kitchen_dashboard.css' %}" rel="stylesheet"/>
+</head>
+<body>
+
+    <!-- TOP HEADER -->
+    <header class="kitchen-header">
+        <div class="brand-section">
+            <div class="brand-icon">🔥</div>
+            <div class="kitchen-title">
+                <h1>Kitchen Display System</h1>
+                <p>Live Order Tracking • Auto-updating</p>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <div class="stat-badge stat-new">
+                <span>NEW:</span>
+                <span id="new-count">{{ new_orders_count|default:"3" }}</span>
+            </div>
+            <div class="stat-badge stat-preparing">
+                <span>PREPARING:</span>
+                <span id="prep-count">{{ prep_orders_count|default:"2" }}</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- LIVE TICKET BOARD -->
+    <main class="kds-board">
+
+        <!-- Django Loop over Active Kitchen Orders -->
+        {% for order in kitchen_orders %}
+        <div class="order-ticket {% if order.status == 'new' %}ticket-new{% else %}ticket-preparing{% endif %}">
+            
+            <div class="ticket-header">
+                <div class="order-meta">
+                    <h3>Table {{ order.table_number }}</h3>
+                    <p>Order #{{ order.id }} • {{ order.waiter_name }}</p>
+                </div>
+                <!-- Time elapsed since order creation -->
+                <div class="order-time">{{ order.created_at|timesince }} ago</div>
+            </div>
+
+            <div class="ticket-items">
+                {% for item in order.items %}
+                <div class="item-row">
+                    <div class="item-qty">{{ item.quantity }}x</div>
+                    <div class="item-details">
+                        <div class="item-name">{{ item.name }}</div>
+                        {% if item.special_instructions %}
+                        <div class="item-note">⚠ {{ item.special_instructions }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="ticket-footer">
+                {% if order.status == 'new' %}
+                    <form action="{% url 'update_order_status' order.id %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="preparing">
+                        <button type="submit" class="btn-action btn-start">Start Cooking</button>
+                    </form>
+                {% else %}
+                    <form action="{% url 'update_order_status' order.id %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="ready">
+                        <button type="submit" class="btn-action btn-ready">Mark as Ready</button>
+                    </form>
+                {% endif %}
+            </div>
+
+        </div>
+        {% empty %}
+        
+        <!-- ============================================== -->
+        <!-- MOCK DATA PREVIEW: Visible only if DB is empty -->
+        <!-- ============================================== -->
+
+        <!-- Mock Ticket 1 (New) -->
+        <div class="order-ticket ticket-new">
+            <div class="ticket-header">
+                <div class="order-meta">
+                    <h3>Table 5</h3>
+                    <p>Order #1046 • Rahul</p>
+                </div>
+                <!-- Time elapsed since order creation -->
+                <div class="order-time">4m ago</div>
+            </div>
+
+            <div class="ticket-items">
+                <div class="item-row">
+                    <div class="item-qty">2x</div>
+                    <div class="item-details">
+                        <div class="item-name">Chicken Biryani</div>
+                        <div class="item-note">⚠ Extra Spicy</div>
+                    </div>
+                </div>
+                <div class="item-row">
+                    <div class="item-qty">1x</div>
+                    <div class="item-details">
+                        <div class="item-name">Paneer Butter Masala</div>
+                    </div>
+                </div>
+                <div class="item-row">
+                    <div class="item-qty">4x</div>
+                    <div class="item-details">
+                        <div class="item-name">Garlic Naan</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticket-footer">
+                <button type="submit" class="btn-action btn-start">Start Cooking</button>
+            </div>
+        </div>
+
+        <!-- Mock Ticket 2 (New) -->
+        <div class="order-ticket ticket-new">
+            <div class="ticket-header">
+                <div class="order-meta">
+                    <h3>Table 12</h3>
+                    <p>Order #1047 • Priya</p>
+                </div>
+                <div class="order-time">2m ago</div>
+            </div>
+
+            <div class="ticket-items">
+                <div class="item-row">
+                    <div class="item-qty">1x</div>
+                    <div class="item-details">
+                        <div class="item-name">Mushroom Soup</div>
+                    </div>
+                </div>
+                <div class="item-row">
+                    <div class="item-qty">2x</div>
+                    <div class="item-details">
+                        <div class="item-name">Veg Noodles</div>
+                        <div class="item-note">⚠ No MSG</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticket-footer">
+                <button type="submit" class="btn-action btn-start">Start Cooking</button>
+            </div>
+        </div>
+
+        <!-- Mock Ticket 3 (Preparing) -->
+        <div class="order-ticket ticket-preparing">
+            <div class="ticket-header">
+                <div class="order-meta">
+                    <h3>Delivery</h3>
+                    <p>Order #1045 • Zomato</p>
+                </div>
+                <div class="order-time">12m ago</div>
+            </div>
+
+            <div class="ticket-items">
+                <div class="item-row">
+                    <div class="item-qty">3x</div>
+                    <div class="item-details">
+                        <div class="item-name">Mutton Curry</div>
+                    </div>
+                </div>
+                <div class="item-row">
+                    <div class="item-qty">6x</div>
+                    <div class="item-details">
+                        <div class="item-name">Tandoori Roti</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticket-footer">
+                <button type="submit" class="btn-action btn-ready">Mark as Ready</button>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </main>
+
+</body>
+</html>

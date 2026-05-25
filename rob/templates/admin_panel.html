@@ -1,0 +1,35 @@
+{% load static %}
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link href="{% static 'css/theme.css' %}" rel="stylesheet"/>
+    <link href="{% static 'css/login.css' %}" rel="stylesheet"/>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Admin</h2>
+    <a href="admin_panel">Dashboard</a>
+    <a href="manage_user">Manage Users</a>
+    <a href="manage_menu">Manage Menu</a>
+    <a href="order_status">Order Status</a>
+    <a href="payment">Payments</a>
+    <a href="view_report">Reports</a>
+    <a href="qr_menu">QR Menu</a>
+    <a href="login">Logout</a>
+</div>
+
+<div class="main">
+    <h1>Welcome Admin</h1>
+
+   <!-- <div class="cards">
+        <div class="card">Total Orders: <b>0</b></div>
+        <div class="card">Staff: <b>0</b></div>
+        <div class="card">Today Revenue: <b>₹0</b></div>
+        <div class="card">Pending Orders: <b>0</b></div>
+    </div> -->
+
+</div>
+
+</body>
+</html>

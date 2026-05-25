@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Real-time Reports</title>
+    
+    <!-- External CSS link -->
+    <link href="{% static 'css/view_report.css' %}" rel="stylesheet"/>
+    <!-- Refresh page every 60 seconds to automatically fetch new orders if kept open -->
+    <meta http-equiv="refresh" content="60">
+</head>
+<body>
+
+    <div class="report-container">
+        
+        <!-- Header -->
+        <header class="page-header">
+            <div class="title-section">
+                <h1>📊 Live Business Report</h1>
+                <p>Real-time automated analytics syncing directly from your database.</p>
+                <div class="sync-status">
+                    <div class="sync-dot"></div>
+                    Syncing Live Data
+                </div>
+            </div>
+            <a href="{% url 'admin_panel' %}" class="btn-back">← Admin Dashboard</a>
+        </header>
+
+        <!-- 4-Grid Dynamic Metrics -->
+        <div class="metrics-grid">
+            
+            <!-- Card 1: Total Orders -->
+            <div class="metric-card orders">
+                <div class="card-top">
+                    <span>Total Orders</span>
+                    <div class="icon-box">🛒</div>
+                </div>
+                <!-- Connected directly to view calculated total_orders -->
+                <div class="card-value">{{ total_orders|default:"0" }}</div>
+                <div class="card-subtitle">All-time placed orders</div>
+            </div>
+
+            <!-- Card 2: Total Revenue -->
+            <div class="metric-card revenue">
+                <div class="card-top">
+                    <span>Total Revenue</span>
+                    <div class="icon-box">₹</div>
+                </div>
+                <!-- Connected directly to view calculated total_revenue -->
+                <div class="card-value">₹{{ total_revenue|default:"0" }}</div>
+                <div class="card-subtitle">From successful payments</div>
+            </div>
+
+            <!-- Card 3: Occupied Tables -->
+            <div class="metric-card occupied">
+                <div class="card-top">
+                    <span>Occupied Tables</span>
+                    <div class="icon-box">🪑</div>
+                </div>
+                <!-- Connected directly to view calculated occupied_tables -->
+                <div class="card-value">{{ occupied_tables|default:"0" }}</div>
+                <div class="card-subtitle">Tables currently seated</div>
+            </div>
+
+            <!-- Card 4: Available Tables -->
+            <div class="metric-card available">
+                <div class="card-top">
+                    <span>Available Tables</span>
+                    <div class="icon-box">✅</div>
+                </div>
+                <!-- Connected directly to view calculated available_tables -->
+                <div class="card-value">{{ available_tables|default:total_tables|default:"0" }}</div>
+                <div class="card-subtitle">Ready for new customers</div>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

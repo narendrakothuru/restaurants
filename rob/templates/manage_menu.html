@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Manage Menu</title>
+    
+    <!-- Link to the newly separated CSS file -->
+    <link href="{% static 'css/manage_menu.css' %}" rel="stylesheet" />
+</head>
+<body>
+    <div class="glow"></div>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h2>Add Menu Item</h2>
+        </div>
+
+        {% if message %}
+        <div class="message-alert">
+            <p>{{ message }}</p>
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="form-grid">
+            {% csrf_token %}
+
+            <div class="form-group full-width">
+                <label for="item_name">Item Name</label>
+                <input type="text" id="item_name" name="item_name" class="form-control" placeholder="Enter dish name (e.g., Paneer Butter Masala)" required>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-select" required>
+                    <option value="" disabled selected>Select Category</option>
+                    <option value="starters">Starters</option>
+                    <option value="main">Main Course</option>
+                    <option value="drinks">Drinks</option>
+                    <option value="desserts">Desserts</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="food_type">Food Type</label>
+                <select id="food_type" name="food_type" class="form-select" required>
+                    <option value="" disabled selected>Veg / Non-Veg</option>
+                    <option value="veg">Vegetarian</option>
+                    <option value="nonveg">Non-Vegetarian</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Price (₹)</label>
+                <input type="number" id="price" step="0.01" name="price" class="form-control" placeholder="0.00" required>
+            </div>
+
+            <div class="form-group">
+                <label for="availability">Availability</label>
+                <select id="availability" name="availability" class="form-select">
+                    <option value="yes">Available</option>
+                    <option value="no">Not Available</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Dish Image</label>
+                <input type="file" id="image" name="image" class="form-control" accept="image/*" required>
+            </div>
+
+            <div class="form-group">
+                <label for="qr_code">QR Code Path</label>
+                <input type="text" id="qr_code" name="qr_code" class="form-control" placeholder="Auto-generated or custom path" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Add to Menu</button>
+        </form>
+
+        <!-- 
+        <div class="header" style="margin-top: 60px;">
+            <h2>Menu Items</h2>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr> 
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Type</th>
+                        <th>Price</th>
+                        <th>Image</th>
+                    </tr>  
+                </thead>
+                <tbody>
+                    {#{% for item in menu_items %} #}
+                    <tr>
+                        <td>{{ item.item_name }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.food_type }}</td>
+                        <td>₹{{ item.price }}</td>
+                        <td><img src="{{ item.image.url }}" width="80" height="60" alt="dish image"></td>
+                    </tr>
+                    {#{% endfor %}#}
+                </tbody>
+            </table>
+        </div>
+        -->
+
+    </div>
+</body>
+</html>

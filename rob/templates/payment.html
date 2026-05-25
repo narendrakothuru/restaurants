@@ -1,0 +1,225 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Secure Payment</title>
+    
+    <!-- Link to the custom payment styling -->
+    <link href="{% static 'css/payment.css' %}" rel="stylesheet"/>
+    <!-- Razorpay Checkput API -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+    <div class="payment-container">
+        
+        <!-- Order Summary Panel -->
+        <div class="summary-panel">
+            <div class="brand">
+                <span>🍽️</span> Smart Dine
+            </div>
+            
+            <div class="order-details">
+                <h3>Total Amount Payable</h3>
+                <!-- Assumes context variables exist; if not, falls back to a default value -->
+                <div class="amount-display" id="totalAmountDisplay">₹{{ total_amount|default:"1250" }}</div>
+                <p style="color: var(--text-muted);">Order ID: #<span id="orderId">{{ order_id|default:"ORD-8945612" }}</span></p>
+            </div>
+
+            <div class="order-items">
+                <div class="item-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ subtotal|default:"1150" }}</span>
+                </div>
+                <div class="item-row">
+                    <span>Taxes & Fees (GST)</span>
+                    <span>₹{{ tax|default:"100" }}</span>
+                </div>
+                <div class="item-row total">
+                    <span>Total Bill</span>
+                    <span>₹{{ total_amount|default:"1250" }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Selection Panel -->
+        <div class="payment-panel">
+            <h2 class="panel-title">Select Payment Method</h2>
+            
+            <div class="payment-methods">
+                
+                <!-- Online Payment via Razorpay (Cards, Wallets, Default UPI) -->
+                <button class="method-btn active" id="btn-razorpay" onclick="selectMethod('razorpay')">
+                    <div class="method-content">
+                        <span class="method-icon">💳</span>
+                        <span>Credit / Debit Card / Netbanking</span>
+                    </div>
+                    <span style="color: var(--primary); font-size: 1.2rem;">➜</span>
+                </button>
+
+                <!-- Dedicated UPI selection using Razorpay functionality but customized look -->
+                <button class="method-btn" id="btn-upi" onclick="selectMethod('upi')">
+                    <div class="method-content">
+                        <span class="method-icon">📱</span>
+                        <div style="display: flex; flex-direction: column; align-items: flex-start;">
+                            <span>UPI (GPay, PhonePe, Paytm)</span>
+                            <div class="supported-apps">
+                                <span class="app-badge" style="color: #4285F4;">GPay</span>
+                                <span class="app-badge" style="color: #6739B7;">PhonePe</span>
+                                <span class="app-badge" style="color: #00B9F1;">Paytm</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span style="color: var(--primary); font-size: 1.2rem; display: none;" class="arrow">➜</span>
+                </button>
+
+                <!-- Automatic QR Code Generator for the Bill -->
+                <button class="method-btn" id="btn-qr" onclick="selectMethod('qr')">
+                    <div class="method-content">
+                        <span class="method-icon">🔲</span>
+                        <span>Scan & Pay (Auto Generate QR)</span>
+                    </div>
+                    <span style="color: var(--primary); font-size: 1.2rem; display: none;" class="arrow">➜</span>
+                </button>
+
+            </div>
+
+            <!-- Dynamic QR Code Display -->
+            <div class="qr-section" id="qrCodeSection">
+                <div class="qr-container">
+                    <!-- URL generated via qrserver API targeting a UPI formatting -->
+                    <img id="dynamicQR" src="" alt="Payment QR Code">
+                </div>
+                <div class="qr-instruction">
+                    Scan this QR code with any UPI app<br>
+                    <strong>(Google Pay, PhonePe, Paytm, Amazon Pay)</strong><br>
+                    to pay ₹<span id="qrAmountDisplay">{{ total_amount|default:"1250" }}</span>
+                </div>
+            </div>
+
+            <!-- Universal Pay Button wrapper -->
+            <button class="pay-now-btn" id="payNowBtn" onclick="initiatePayment()">
+                Pay Now (₹{{ total_amount|default:"1250" }})
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Payment Logic -->
+    <script>
+        let currentMethod = 'razorpay';
+        
+        // Fetch variables from Django Template
+        const amountStr = "{{ total_amount|default:'1250' }}";
+        const numericAmount = parseFloat(amountStr.replace(/,/g, ''));
+        const orderIdStr = "{{ order_id|default:'ORD-8945612' }}";
+
+        function selectMethod(method) {
+            currentMethod = method;
+            
+            // UI Resets
+            document.querySelectorAll('.method-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.method-btn .arrow').forEach(arrow => arrow.style.display = 'none');
+            
+            document.getElementById('qrCodeSection').classList.remove('active');
+            
+            // Activate selection
+            const activeBtn = document.getElementById(`btn-${method}`);
+            activeBtn.classList.add('active');
+            const arrow = activeBtn.querySelector('.arrow');
+            if(arrow) arrow.style.display = 'block';
+
+            const payBtn = document.getElementById('payNowBtn');
+
+            if (method === 'qr') {
+                payBtn.style.display = 'none'; // Hide pay button because QR is self-serving
+                generateUPIQR();
+                document.getElementById('qrCodeSection').classList.add('active');
+            } else {
+                payBtn.style.display = 'block';
+                if (method === 'upi') {
+                    payBtn.innerText = `Proceed with UPI Apps (₹${amountStr})`;
+                } else {
+                    payBtn.innerText = `Pay Now (₹${amountStr})`;
+                }
+            }
+        }
+
+        function generateUPIQR() {
+            // UPI Intent URI format: upi://pay?pa=merchant_vpa&pn=MerchantName&am=Amount
+            // Replace 'merchant@upi' with actual merchant VPA
+            const upiString = `upi://pay?pa=smartdine@ybl&pn=Smart Dine Restaurant&tr=${orderIdStr}&am=${numericAmount}&cu=INR`;
+            
+            // Using a public free API to generate the QR image dynamically
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiString)}&color=0f172a&bgcolor=ffffff`;
+            
+            document.getElementById('dynamicQR').src = qrUrl;
+        }
+
+        // Razorpay Integration
+        function initiatePayment() {
+            // In a real scenario, you should hit your backend to generate a Razorpay Order ID.
+            // For now, this is a simulated implementation matching the theme and flow.
+            
+            // Prevent actual charge if no key is provided, alert instead:
+            // This is standard frontend setup structure for Razorpay Checkout
+            var options = {
+                "key": "{{ razorpay_key|default:'YOUR_RAZORPAY_KEY_ID' }}", 
+                "amount": numericAmount * 100, // Amount is in currency subunits. Default starts at 100 paise = 1 INR
+                "currency": "INR",
+                "name": "Smart Dine",
+                "description": "Payment for Order " + orderIdStr,
+                "image": "https://cdn-icons-png.flaticon.com/512/3170/3170733.png", // Demo logo
+                "handler": function (response){
+                    // This function fires after a successful payment
+                    console.log("Payment Success", response);
+                    alert("Payment inside Razorpay successful! Payment ID: " + response.razorpay_payment_id);
+                    
+                    // Live Sync to backend so it doesn't generate "manual"
+                    fetch('/payment_success/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            order_id: "{{ raw_order_id|default:order_id }}",
+                            payment_id: response.razorpay_payment_id
+                        })
+                    }).then(res => res.json())
+                      .then(data => {
+                          // Redirect to success / status page
+                          window.location.href = "{% url 'order_status' %}"; 
+                      });
+                },
+                "prefill": {
+                    "name": "{{ user.username|default:'Guest Customer' }}",
+                    "email": "{{ user.email|default:'customer@example.com' }}",
+                    "contact": ""
+                },
+                "theme": {
+                    "color": "#4ade80" // Matching the CSS primary color
+                }
+            };
+
+            // If UPI was explicitly chosen, we can pass additional parameters to push UPI flow first
+            if(currentMethod === 'upi') {
+                 // Razorpay does not allow forcing payment methods easily in standard checkout, 
+                 // but we can set the title or rely on user seeing UPI directly once checkout opens.
+            }
+
+            try {
+                var rzp1 = new Razorpay(options);
+                rzp1.on('payment.failed', function (response){
+                        alert("Payment Failed: " + response.error.description);
+                });
+                rzp1.open();
+            } catch (e) {
+                console.error("Razorpay Error:", e);
+                alert("Could not load payment gateway. Please ensure you are connected to the internet.");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Live Order Status</title>
+    
+    <link href="{% static 'css/order_status.css' %}" rel="stylesheet"/>
+</head>
+<body>
+
+    <div class="tracking-wrapper">
+        
+        <div class="header">
+            <div class="header-titles">
+                <h1>Live Order Tracking</h1>
+                <p>Track your food in real-time</p>
+            </div>
+            <a href="{% url 'qr_menu' %}" class="btn-back">← Back to Menu</a>
+        </div>
+
+        {% if order %}
+        <div class="order-card">
+            
+            <div class="order-info">
+                <div>
+                    <!-- Connecting to DB orders -->
+                    <h2>Order #<span id="display-id">{{ order.order_id }}</span></h2>
+                    <span>Table {{ order.table.table_number|default:"N/A" }}</span>
+                </div>
+                <div class="status-badge" id="display-badge">
+                    {% if order.status %}{{ order.status|title }}{% else %}Placed{% endif %}
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-track" id="pb-track">
+                    <div class="progress-fill" id="pb-fill" style="width: 0%;"></div>
+                </div>
+                
+                <!-- Progress visual steps -->
+                <div class="steps">
+                    <div class="step" data-status="placed">
+                        <div class="step-icon">📋</div>
+                        <span class="step-label">Order<br>Placed</span>
+                    </div>
+                    <div class="step" data-status="accepted">
+                        <div class="step-icon">👨‍🍳</div>
+                        <span class="step-label">Order<br>Accepted</span>
+                    </div>
+                    <div class="step" data-status="preparing">
+                        <div class="step-icon">🔥</div>
+                        <span class="step-label">Preparing<br>Food</span>
+                    </div>
+                    <div class="step" data-status="ready">
+                        <div class="step-icon">🔔</div>
+                        <span class="step-label">Order<br>Ready</span>
+                    </div>
+                    <div class="step" data-status="served">
+                        <div class="step-icon">🍽️</div>
+                        <span class="step-label">Served</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ordered Items summary Modeled -->
+            <div class="details-section">
+                <h3>Order Tracking Started</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-top: 5px;" id="status-message">Your order has been received and is being processed by the system.</p>
+            </div>
+            
+            <div class="auto-update-label" id="auto-update-label">
+                <div class="pulse-dot"></div>
+                Live tracking enabled. No need to refresh.
+            </div>
+
+            <!-- Generate Bill Action (Visible only when Served) -->
+            <div id="action-section" style="display: none; text-align: center; margin-top: 20px;">
+                <a href="{% url 'payment' %}?order_id={{ order.order_id }}" 
+                   style="display: inline-block; width: 100%; padding: 15px 30px; background: var(--primary); color: #000; text-decoration: none; border-radius: 12px; font-weight: 700; font-size: 1.1rem; box-shadow: 0 4px 14px rgba(74, 222, 128, 0.4); transition: all 0.3s ease;">
+                    🧾 Generate Bill & Pay
+                </a>
+            </div>
+
+        </div>
+
+        <!-- External JavaScript Block for live polling syncing only if order exists -->
+        <script>
+            let initialStatus = "{{ order.status|default:'placed' }}".toLowerCase();
+            
+            const statusMap = {
+                'placed': { index: 0, fill: '0%' },
+                'accepted': { index: 1, fill: '25%' },
+                'preparing': { index: 2, fill: '50%' },
+                'ready': { index: 3, fill: '75%' },
+                'served': { index: 4, fill: '100%' },
+                'completed': { index: 4, fill: '100%' }
+            };
+
+            function updateUI(status) {
+                let mappedStatus = status.toLowerCase();
+                
+                if(!statusMap[mappedStatus]) {
+                    mappedStatus = 'placed';
+                }
+
+                const stateInfo = statusMap[mappedStatus];
+                
+                // Text badge update
+                document.getElementById('display-badge').innerText = status.charAt(0).toUpperCase() + status.slice(1);
+                
+                // Linear progress fill percentage
+                document.getElementById('pb-fill').style.width = stateInfo.fill;
+                
+                // Icon circles activation loops
+                const steps = document.querySelectorAll('.step');
+                steps.forEach((step, idx) => {
+                    step.classList.remove('active', 'completed');
+                    
+                    if (idx < stateInfo.index) {
+                        step.classList.add('completed');
+                    } else if (idx === stateInfo.index) {
+                        step.classList.add('active');
+                    }
+                });
+
+                // Toggle Generate Bill button visibility
+                if (mappedStatus === 'served' || mappedStatus === 'completed') {
+                    document.getElementById('action-section').style.display = 'block';
+                    document.getElementById('auto-update-label').style.display = 'none';
+                    document.getElementById('status-message').innerText = "Your food has been served! You can now generate your bill and process payment.";
+                } else {
+                    document.getElementById('action-section').style.display = 'none';
+                    document.getElementById('auto-update-label').style.display = 'block';
+                    document.getElementById('status-message').innerText = "Your order has been received and is being processed by the system.";
+                }
+            }
+
+            updateUI(initialStatus);
+
+            // Fetch updates from Django API via Ajax equivalent logic
+            setInterval(async () => {
+                try {
+                    // Polling using the same URL mapping set internally in Django views logic
+                    const response = await fetch("?api=1", {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        // Update UI if the order is still active or needs to show bill
+                        if(data.status && data.status !== 'completed_paid') {
+                            updateUI(data.status); // Changes the UI live without a flash or refresh
+                        } else if (data.status === 'completed_paid') {
+                            // If fully completed after payment, refresh page to show empty state
+                            window.location.reload();
+                        }
+                    }
+                } catch (err) {
+                    console.error("Live DB sync paused");
+                }
+            }, 3000); 
+
+        </script>
+        {% else %}
+        <!-- Empty State When No Active Orders Exist -->
+        <div class="order-card" style="text-align: center; padding: 60px 30px;">
+            <div style="font-size: 64px; margin-bottom: 20px; opacity: 0.5;">🍽️</div>
+            <h2 style="font-size: 24px; font-weight: 700; color: var(--text-main); margin-bottom: 12px;">No Active Orders</h2>
+            <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 30px;">Your live tracking dashboard will automatically activate as soon as you place an order.</p>
+            <a href="{% url 'qr_menu' %}" style="display: inline-block; padding: 12px 24px; background: var(--primary); color: white; text-decoration: none; border-radius: 12px; font-weight: 600;">Browse Menu</a>
+            
+            <script>
+                // Automatically check if an order has been placed in the background
+                setInterval(async () => {
+                    try {
+                        const response = await fetch("?api=1", {
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        if (response.ok) {
+                            const data = await response.json();
+                            // If an active order ID was returned, reload to show tracking
+                            if(data.order_id && data.status !== 'completed') {
+                                window.location.reload();
+                            }
+                        }
+                    } catch (err) {
+                        // Silent fail
+                    }
+                }, 4000);
+            </script>
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

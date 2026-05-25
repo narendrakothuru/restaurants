@@ -1,0 +1,258 @@
+:root {
+    --primary: #4ade80;
+    --primary-hover: #22c55e;
+    --secondary: #3b82f6;
+    --bg-dark: #0f172a;
+    --bg-card: #1e293b;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --danger: #ef4444;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.payment-container {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Left Panel - Order Summary */
+.summary-panel {
+    flex: 1;
+    min-width: 300px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    padding: 40px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.brand {
+    font-size: 1.5rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 40px;
+    color: var(--primary);
+}
+
+.order-details h3 {
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+
+.amount-display {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+}
+
+.order-items {
+    margin-top: 20px;
+    flex-grow: 1;
+}
+
+.item-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.item-row.total {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border);
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* Right Panel - Payment Methods */
+.payment-panel {
+    flex: 1.5;
+    min-width: 350px;
+    padding: 40px;
+    background-color: var(--bg-card);
+}
+
+.panel-title {
+    font-size: 1.5rem;
+    margin-bottom: 30px;
+    font-weight: 600;
+}
+
+.payment-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.method-btn {
+    background-color: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 18px 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.method-btn:hover {
+    border-color: var(--primary);
+    background-color: rgba(74, 222, 128, 0.05);
+}
+
+.method-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.method-icon {
+    font-size: 1.5rem;
+}
+
+.method-btn.active {
+    border-color: var(--primary);
+    background-color: rgba(74, 222, 128, 0.1);
+}
+
+/* Pay Button */
+.pay-now-btn {
+    width: 100%;
+    background-color: var(--primary);
+    color: #000;
+    border: none;
+    padding: 18px;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 30px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 14px rgba(74, 222, 128, 0.4);
+}
+
+.pay-now-btn:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(74, 222, 128, 0.6);
+}
+
+/* QR Code Section */
+.qr-section {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.2);
+    display: none; /* Hidden by default */
+}
+
+.qr-section.active {
+    display: flex;
+    animation: fadeIn 0.4s ease forwards;
+}
+
+.qr-container {
+    background: #fff;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.qr-container img {
+    max-width: 100%;
+    max-height: 100%;
+    display: block;
+}
+
+.qr-instruction {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Supported Apps Icons */
+.supported-apps {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.app-badge {
+    background: #fff;
+    color: #000;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .payment-container {
+        flex-direction: column;
+    }
+    .summary-panel, .payment-panel {
+        border-right: none;
+        padding: 30px 20px;
+    }
+    .summary-panel {
+        border-bottom: 1px solid var(--border);
+    }
+    .amount-display {
+        font-size: 2.5rem;
+    }
+}

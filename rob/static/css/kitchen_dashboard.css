@@ -1,0 +1,298 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary: #f59e0b;      /* Warm Orange for Kitchen */
+    --primary-hover: #d97706;
+    --background: #1e293b;   /* Dark Slate Background */
+    --surface: #0f172a;      /* Darker Surface */
+    --surface-hover: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    
+    /* Order Status Colors */
+    --status-new: #ef4444;       /* Red for immediate attention */
+    --status-preparing: #f59e0b; /* Orange for in progress */
+    --status-ready: #22c55e;     /* Green for done */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+}
+
+body {
+    background-color: var(--background);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Header Area */
+.kitchen-header {
+    background: var(--surface);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+}
+
+.brand-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #ef4444, var(--primary));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+}
+
+.kitchen-title h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.kitchen-title p {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.header-status {
+    display: flex;
+    gap: 20px;
+}
+
+.stat-badge {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stat-badge span {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.stat-new span { color: var(--status-new); }
+.stat-preparing span { color: var(--status-preparing); }
+
+/* Main KDS Area */
+.kds-board {
+    display: flex;
+    flex: 1;
+    overflow-x: auto;
+    padding: 24px;
+    gap: 24px;
+    scroll-behavior: smooth;
+}
+
+.kds-board::-webkit-scrollbar {
+    height: 10px;
+}
+.kds-board::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.2);
+    border-radius: 5px;
+}
+.kds-board::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 5px;
+}
+
+/* Order Ticket Card */
+.order-ticket {
+    background: var(--surface);
+    min-width: 320px;
+    max-width: 320px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    height: fit-content;
+    max-height: calc(100vh - 130px);
+    animation: slideIn 0.4s ease-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Status Header Colors */
+.ticket-header {
+    padding: 16px;
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.ticket-new .ticket-header {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.05));
+    border-bottom: 2px solid var(--status-new);
+}
+
+.ticket-preparing .ticket-header {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.05));
+    border-bottom: 2px solid var(--status-preparing);
+}
+
+.order-meta h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.order-meta p {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.order-time {
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+.ticket-new .order-time { color: #fca5a5; }
+.ticket-preparing .order-time { color: #fcd34d; }
+
+/* Item List */
+.ticket-items {
+    padding: 16px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.ticket-items::-webkit-scrollbar {
+    width: 6px;
+}
+.ticket-items::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+.item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border);
+}
+
+.item-row:last-child {
+    border-bottom: none;
+}
+
+.item-qty {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    background: rgba(245, 158, 11, 0.1);
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.item-details {
+    flex: 1;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.item-note {
+    font-size: 12px;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+/* Action Footer */
+.ticket-footer {
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 16px 16px;
+}
+
+.btn-action {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-start {
+    background: var(--status-preparing);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+}
+
+.btn-start:hover {
+    background: #d97706;
+}
+
+.btn-ready {
+    background: var(--status-ready);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+}
+
+.btn-ready:hover {
+    background: #16a34a;
+}
+
+/* Empty State */
+.kds-empty {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+}
+
+.kds-empty-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}

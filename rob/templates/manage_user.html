@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Manage Users</title>
+    
+    <!-- Link strictly to the new external CSS -->
+    <link href="{% static 'css/manage_user.css' %}" rel="stylesheet" />
+</head>
+<body>
+    <div class="glow"></div>
+
+    <div class="page-header">
+        <h1>User Management Portal</h1>
+    </div>
+
+    <!-- MAIN FORM SECTION -->
+    <div class="dashboard-container">
+        <h2 class="section-title">Enlist New User</h2>
+
+        {% if message %}
+        <div class="error-message">
+            {{ message }}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="form-grid">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="Enter full name" required autocomplete="name">
+            </div>
+
+            <div class="form-group">
+                <label for="role">Designation (Role)</label>
+                <select id="role" name="role" class="form-select" required>
+                    <option value="" disabled selected>Select Role</option>
+                    <option value="admin">System Admin</option>
+                    <option value="waiter">Waiter Staff</option>
+                    <option value="kitchen">Kitchen Staff</option>
+                    <option value="cashier">Cashier</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-control" placeholder="e.g. +91 9876543210" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="user@restaurant.com" autocomplete="email">
+            </div>
+
+            <div class="form-group">
+                <label for="status">Account Status</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="active">Active Access</option>
+                    <option value="inactive">Suspended / Inactive</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit">Register User to System</button>
+        </form>
+    </div>
+
+    <!-- DATA TABLE SECTION -->
+    <div class="dashboard-container">
+        <h2 class="section-title">Directory of Existing Users</h2>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User Name</th>
+                        <th>Assigned Role</th>
+                        <th>Contact Number</th>
+                        <th>Email Address</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>#{{ user.id }}</td>
+                        <td style="font-weight: 500; color: white;">{{ user.name }}</td>
+                        <td><span class="badge role-{{ user.role }}">{{ user.role|title }}</span></td>
+                        <td>{{ user.phone }}</td>
+                        <td>{{ user.email|default:"Not Provided" }}</td>
+                        <td><span class="badge status-{{ user.status }}">{{ user.status|title }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">No active users found in the system. Add a new user above!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>
+
+
+
+
+
+
+

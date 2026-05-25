@@ -1,0 +1,316 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Dine - QR Menu</title>
+
+    <!-- External CSS link designed for mobile-first QR menus -->
+    <link href="{% static 'css/qr_menu.css' %}" rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <h2 class="title"><span>🍽️</span> Smart Dine Menu</h2>
+        <a href="{% url 'order_status' %}" class="header-order-btn">📦 Orders</a>
+    </header>
+
+    <div class="filters-container">
+        <!-- Category Groups Filter -->
+        <div class="filter-group">
+            <p class="filter-label">Categories</p>
+            <div class="filter-scroll">
+                <a href="?category=all"
+                    class="filter-btn {% if not request.GET.category or request.GET.category == 'all' %}active{% endif %}">All
+                    Items</a>
+                <a href="?category=starters"
+                    class="filter-btn {% if request.GET.category == 'starters' %}active{% endif %}">Starters</a>
+                <a href="?category=main"
+                    class="filter-btn {% if request.GET.category == 'main' %}active{% endif %}">Main Course</a>
+                <a href="?category=drinks"
+                    class="filter-btn {% if request.GET.category == 'drinks' %}active{% endif %}">Drinks</a>
+                <a href="?category=desserts"
+                    class="filter-btn {% if request.GET.category == 'desserts' %}active{% endif %}">Desserts</a>
+            </div>
+        </div>
+
+        <!-- Veg / Non-Veg Sub Filter (Only for Starters & Main) -->
+        {% if request.GET.category == "starters" or request.GET.category == "main" %}
+        <div class="filter-group">
+            <p class="filter-label">Dietary Type</p>
+            <div class="filter-scroll">
+                <a href="?category={{ request.GET.category }}&food_type=all"
+                    class="filter-btn {% if not request.GET.food_type or request.GET.food_type == 'all' %}active{% endif %}">Show
+                    All</a>
+                <a href="?category={{ request.GET.category }}&food_type=veg"
+                    class="filter-btn {% if request.GET.food_type == 'veg' %}active{% endif %}">🟩 Veg Only</a>
+                <a href="?category={{ request.GET.category }}&food_type=nonveg"
+                    class="filter-btn {% if request.GET.food_type == 'nonveg' %}active{% endif %}">🟥 Non-Veg Only</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- MENU ITEMS GRID -->
+    <div class="menu-grid">
+        {% for item in items %}
+        <div class="menu-card">
+            <div class="card-content">
+                <div class="card-header">
+                    <div>
+                        <h3 class="item-name">{{ item.item_name }}</h3>
+                    </div>
+
+                    <!-- Advanced CSS-drawn Veg/Non-Veg icon -->
+                    {% if item.food_type == "veg" %}
+                    <div class="food-type-icon icon-veg" title="Vegetarian"></div>
+                    {% elif item.food_type == "nonveg" %}
+                    <div class="food-type-icon icon-nonveg" title="Non-Vegetarian"></div>
+                    {% endif %}
+                </div>
+
+                <span class="item-category">{{ item.category|title }}</span>
+
+                <div class="card-footer">
+                    <span class="price">₹{{ item.price }}</span>
+
+                    <div class="actions-wrap">
+                        {% if item.image %}
+                        <a href="#preview_{{ item.item_id }}" class="view-img-btn">🖼️</a>
+                        {% endif %}
+
+                        <!-- Dynamic Add To Cart Triggers -->
+                        <button class="add-btn" id="addBtn_{{ item.item_id }}"
+                            onclick="addToCart('{{ item.item_id|escapejs }}', '{{ item.item_name|escapejs }}', {{ item.price }}, '{{ item.category|title|escapejs }}')">
+                            Add to Cart
+                        </button>
+
+                        <!-- Quantity Control hidden by default unless item is added -->
+                        <div class="qty-control" id="qtyCtrl_{{ item.item_id }}">
+                            <button onclick="decrementQty('{{ item.item_id }}')">-</button>
+                            <span id="qtyDisplay_{{ item.item_id }}">1</span>
+                            <button onclick="incrementQty('{{ item.item_id }}')">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for Image Preview -->
+        {% if item.image %}
+        <div id="preview_{{ item.item_id }}" class="img-preview">
+            <div class="preview-content">
+                <img src="{{ item.image.url }}" alt="{{ item.item_name }}">
+                <a href="#" class="close-btn">✖</a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% empty %}
+        <div class="empty-state">
+            <h3>Menu is empty</h3>
+            <p>No dishes found for your selected filters.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Floating Cart Button -->
+    <button class="cart-fab" id="cartFab" onclick="toggleCartPanel()">
+        🛒 View Cart <span class="cart-count" id="cartCountBadge">0</span>
+    </button>
+
+    <!-- Slide-Out Cart Overlay -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCartPanel()"></div>
+
+    <div class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <h2>🛍️ Your Order</h2>
+            <button class="close-cart" onclick="toggleCartPanel()">✖</button>
+        </div>
+
+        <!-- Area where categories will be grouped entirely by JS -->
+        <div class="cart-body" id="cartItemsContainer">
+            <!-- Rendered by JS -->
+        </div>
+
+        <div class="cart-footer">
+            <div class="cart-total-row">
+                <span>Total Value</span>
+                <span id="cartTotalPrice">₹0</span>
+            </div>
+            <button class="btn-place-order" onclick="placeOrder()">Place Order</button>
+        </div>
+    </div>
+
+    <!-- Javascript logic for Cart Engine -->
+    <script>
+        // Internal state mapping Item ID to its Cart Details
+        let cart = {};
+
+        function updateCartUI() {
+            let totalItems = 0;
+            let totalPrice = 0;
+            let categoriesHtml = '';
+
+            // Group items by category to display as requested
+            const groupedItems = {};
+
+            // Iterate over cart dictionary
+            for (const [id, item] of Object.entries(cart)) {
+                if (item.qty > 0) {
+                    totalItems += item.qty;
+                    totalPrice += (item.price * item.qty);
+
+                    // Construct category bins
+                    if (!groupedItems[item.category]) {
+                        groupedItems[item.category] = [];
+                    }
+                    groupedItems[item.category].push({ id, ...item });
+                }
+            }
+
+            // Dynamically build categorized HTML inner structure
+            for (const [category, items] of Object.entries(groupedItems)) {
+                categoriesHtml += `<div class="cart-category-group">
+                <div class="cart-category-title">${category}</div>`;
+
+                items.forEach(product => {
+                    categoriesHtml += `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">
+                            <span style="color: var(--primary); font-weight:800;">${product.qty}x</span> 
+                            ${product.name}
+                        </div>
+                        <div class="cart-item-price">₹${product.price * product.qty} (₹${product.price} each)</div>
+                    </div>
+                    <div class="qty-control" style="display: flex;">
+                        <button onclick="decrementQty('${product.id}')">-</button>
+                        <span>${product.qty}</span>
+                        <button onclick="incrementQty('${product.id}')">+</button>
+                    </div>
+                </div>`;
+                });
+                categoriesHtml += `</div>`;
+            }
+
+            // Apply HTML or empty state string
+            const cartContainer = document.getElementById('cartItemsContainer');
+            if (totalItems === 0) {
+                cartContainer.innerHTML = `<div class="empty-state" style="border:none; background:transparent;"><h3>Cart is empty</h3><p>Add some delicious items from the menu!</p></div>`;
+            } else {
+                cartContainer.innerHTML = categoriesHtml;
+            }
+
+            // Update Text Totals
+            document.getElementById('cartTotalPrice').innerText = `₹${totalPrice}`;
+            document.getElementById('cartCountBadge').innerText = totalItems;
+
+            // Toggle visibility of Floating Action Button
+            const fab = document.getElementById('cartFab');
+            if (totalItems > 0) {
+                fab.classList.add('visible');
+            } else {
+                fab.classList.remove('visible');
+                // If dragging down to 0 while panel is open, close it
+                const panel = document.getElementById('cartPanel');
+                if (panel.classList.contains('active')) {
+                    toggleCartPanel();
+                }
+            }
+
+            // Sync individual Card Add/Qty buttons on the main screen
+            document.querySelectorAll('.add-btn').forEach(btn => btn.style.display = 'flex');
+            document.querySelectorAll('.qty-control').forEach(ctrl => ctrl.style.display = 'none');
+
+            // Loop what's in cart to turn Add button into +/-
+            for (const [id, item] of Object.entries(cart)) {
+                if (item.qty > 0) {
+                    const addBtn = document.getElementById('addBtn_' + id);
+                    const qtyCtrl = document.getElementById('qtyCtrl_' + id);
+                    const qtyDisp = document.getElementById('qtyDisplay_' + id);
+
+                    if (addBtn && qtyCtrl && qtyDisp) {
+                        addBtn.style.display = 'none';
+                        qtyCtrl.style.display = 'flex';
+                        qtyDisp.innerText = item.qty;
+                    }
+                }
+            }
+        }
+
+        function addToCart(id, name, price, category) {
+            if (!cart[id]) {
+                cart[id] = { name: name, price: price, category: category, qty: 1 };
+            } else {
+                cart[id].qty += 1;
+            }
+            updateCartUI();
+        }
+
+        function incrementQty(id) {
+            if (cart[id]) {
+                cart[id].qty += 1;
+                updateCartUI();
+            }
+        }
+
+        function decrementQty(id) {
+            if (cart[id] && cart[id].qty > 0) {
+                cart[id].qty -= 1;
+                if (cart[id].qty === 0) {
+                    delete cart[id]; // completely remove if 0
+                }
+                updateCartUI();
+            }
+        }
+
+        // Modal Control functions
+        function toggleCartPanel() {
+            // Prevent opening if empty
+            if (Object.keys(cart).length === 0) return;
+
+            document.getElementById('cartPanel').classList.toggle('active');
+            const overlay = document.getElementById('cartOverlay');
+
+            if (overlay.classList.contains('active')) {
+                overlay.classList.remove('active');
+                setTimeout(() => { overlay.style.display = 'none'; }, 300);
+            } else {
+                overlay.style.display = 'block';
+                setTimeout(() => { overlay.classList.add('active'); }, 10);
+            }
+        }
+
+        async function placeOrder() {
+            try {
+                const response = await fetch('/place_order/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({cart: cart})
+                });
+                const data = await response.json();
+                if(data.success) {
+                    alert("Order placed successfully! Order ID: " + data.order_id);
+                    cart = {}; // Clear memory mock
+                    updateCartUI();
+                    toggleCartPanel();
+                    window.location.href = "{% url 'order_status' %}";
+                } else {
+                    alert("Failed to place order: " + data.error);
+                }
+            } catch (error) {
+                console.error("Error placing order:", error);
+                alert("Error placing order. Please try again.");
+            }
+        }
+    </script>
+
+</body>
+
+</html>

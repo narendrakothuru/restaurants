@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Login</title>
+    
+    <!-- Link to the separated CSS file which contains the new modern styles -->
+    <link href="{% static 'css/login.css' %}" rel="stylesheet"/>
+</head>
+<body>
+    <div class="glow"></div>
+    
+    <div class="login-container">
+        <div class="header">
+            <h1>Smart Dine</h1>
+            <p>Welcome back! Please login to your portal.</p>
+        </div>
+
+        {% if messages %}
+        <div class="error-messages">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Empty action will submit to the current URL -->
+        <form method="POST" action="">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <div class="form-group">
+                <label for="role">Select Role</label>
+                <select id="role" name="role" class="form-control" required>
+                    <option value="" disabled selected>Choose your specific role</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Waiter">Waiter</option>
+                    <option value="Kitchen">Kitchen</option>
+                    <option value="Cashier">Cashier</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit">Sign In securely</button>
+        </form>
+    </div>
+</body>
+</html>

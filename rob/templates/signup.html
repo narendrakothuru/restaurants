@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Dine - Register</title>
+    
+    <!-- Link strictly to the new modern external CSS -->
+    <link href="{% static 'css/signup.css' %}" rel="stylesheet"/>
+</head>
+<body>
+
+    <div class="glow"></div>
+
+    <div class="signup-container">
+        
+        <!-- Left Presentational Side -->
+        <div class="left-panel">
+            <h1>Welcome to Smart Dine</h1>
+            <p>
+                Join our premium restaurant management system to effortlessly handle orders, 
+                tables, billing, and organize your staff performance with efficiency.
+            </p>
+        </div>
+
+        <!-- Right Form Side -->
+        <div class="right-panel">
+            <h2>Create Account</h2>
+
+            <form method="POST" class="form-grid">
+                {% csrf_token %}
+
+                {% if messages %}
+                <div class="error-messages">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Left Column Input -->
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="Create a username" required autocomplete="username">
+                </div>
+
+                <!-- Right Column Input -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="name@company.com" required autocomplete="email">
+                </div>
+
+                <!-- Full Width Inputs -->
+                <div class="form-group full-width">
+                    <label for="role">Assign Role</label>
+                    <select id="role" name="role" class="form-select" required>
+                        <option value="" disabled selected>Select Primary Role</option>
+                        <option value="admin">System Admin</option>
+                        <option value="waiter">Waiter Staff</option>
+                        <option value="kitchen">Kitchen Staff</option>
+                        <option value="cashier">Cashier</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="••••••••" required autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn-submit">Register Account</button>
+
+                <div class="footer-text">
+                    Already registered? <a href="{% url 'login' %}">Sign into your portal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
